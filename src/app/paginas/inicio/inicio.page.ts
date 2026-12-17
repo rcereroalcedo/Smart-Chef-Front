@@ -1,10 +1,10 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonContent, IonButton, IonIcon, IonBadge, IonSearchbar, IonChip, SearchbarCustomEvent,
+  IonContent, IonButton, IonIcon, IonBadge, IonSearchbar, IonChip, IonSpinner, SearchbarCustomEvent,
 } from '@ionic/angular';
-import { RECETAS } from '../../datos/recetas';
-import { Receta } from '../../modelos/receta';
+import { Dificultad, Receta, RecetaTarjeta } from '../../modelos/receta';
+import { RecetaService } from '../../servicios/receta';
 import { TarjetaRecetaComponent } from '../../componentes/tarjeta-receta/tarjeta-receta.component';
 import { EstadoVacioComponent } from '../../componentes/estado-vacio/estado-vacio.component';
 import { NOTIFICACIONES } from '../../datos/notificaciones';
@@ -20,14 +20,18 @@ const normalizar = (t: string) =>
   templateUrl: './inicio.page.html',
   styleUrls: ['./inicio.page.scss'],
   imports: [
-    RouterLink, IonContent, IonButton, IonIcon, IonBadge, IonSearchbar, IonChip,
+    RouterLink, IonContent, IonButton, IonIcon, IonBadge, IonSearchbar, IonChip, IonSpinner,
     TarjetaRecetaComponent, EstadoVacioComponent,
   ],
 })
-export class InicioPage {
+export class InicioPage implements OnInit {
+
+  private recetaService = inject(RecetaService);
   nombre = 'Julián';
   iniciales = 'JR';
-  recetas = RECETAS;
+  recetas = signal<Receta[]>([]);   // lo que llega de la API → signal
+  cargando = signal(true);
+  error = signal('');
 
   filtros: { valor: Filtro; texto: string }[] = [
     { valor: 'ECONOMICO', texto: 'Económico' },
@@ -37,6 +41,47 @@ export class InicioPage {
   ];
 
   sinLeer = NOTIFICACIONES.filter(n => !n.leida).length;
+
+  ngOnInit() {
+    this.cargar();
+  }
+
+  cargar() {
+    this.cargando.set(true);
+    this.error.set('');
+    this.recetaService.listar(0).subscribe({
+      next: p => {
+        this.recetas.set(p.content.map(r => this.aReceta(r)));
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.error.set('No se han podido cargar las recetas');
+        this.cargando.set(false);
+      },
+    });
+  }
+
+// De lo que manda la API a lo que pinta la tarjeta
+  private aReceta(r: RecetaTarjeta): Receta {
+    return {
+      id: r.id,
+      titulo: r.nombre,
+      descripcion: '',
+      tiempoMin: r.tiempo,
+      raciones: r.raciones,
+      dificultad: r.dificultad as Dificultad,
+      costeRacion: 0,
+      nutricion: { calorias: r.calorias, proteinas: 0, hidratos: 0, grasas: 0 },
+      vegetariana: false,
+      sinGluten: false,
+      rapida: r.tiempo <= 30,
+      economica: false,
+      favorita: false,
+      foto: r.fotoPortada,
+      ingredientes: [],
+      pasos: [],
+    };
+  }
 
   // Lo que guarda la página: dos señales
   busqueda = signal('');
@@ -48,7 +93,7 @@ export class InicioPage {
   recetasVisibles = computed(() => {
     const texto = normalizar(this.busqueda().trim());
     const activos = this.activos();
-    return this.recetas.filter(r =>
+    return this.recetas().filter(r =>
       activos.every(f => this.cumple(r, f)) &&
       (normalizar(r.titulo).includes(texto) ||
         r.ingredientes.some(i => normalizar(i.nombre).includes(texto)))

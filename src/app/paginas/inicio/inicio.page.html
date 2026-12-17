@@ -50,17 +50,25 @@
   </div>
 
   <!-- Resultados -->
-  <div class="lista">
-    @for (receta of recetasVisibles(); track receta.id; let i = $index) {
-      <app-tarjeta-receta class="entrada" [style.--orden]="i" [receta]="receta" />
-    } @empty {
-      <app-estado-vacio
-        icono="search-outline"
-        titulo="Sin resultados"
-        texto="Prueba con otro nombre o quita los filtros.">
-        <ion-button fill="outline" (click)="limpiar()">Quitar filtros</ion-button>
-      </app-estado-vacio>
-    }
-  </div>
+  @if (cargando()) {
+    <ion-spinner name="crescent" class="centrado"></ion-spinner>
+  } @else if (error()) {
+    <app-estado-vacio icono="cloud-offline-outline" [titulo]="error()">
+      <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+    </app-estado-vacio>
+  } @else {
+    <div class="lista">
+      @for (receta of recetasVisibles(); track receta.id; let i = $index) {
+        <app-tarjeta-receta class="entrada" [style.--orden]="i" [receta]="receta" />
+      } @empty {
+        <app-estado-vacio
+          icono="search-outline"
+          titulo="Sin resultados"
+          texto="Prueba con otro nombre o quita los filtros.">
+          <ion-button fill="outline" (click)="limpiar()">Quitar filtros</ion-button>
+        </app-estado-vacio>
+      }
+    </div>
+  }
 
 </ion-content>
