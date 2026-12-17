@@ -4,16 +4,13 @@ import {
   IonContent, IonButton, IonIcon, IonBadge, IonSearchbar, IonChip, IonSpinner, SearchbarCustomEvent,
 } from '@ionic/angular';
 import { Dificultad, Receta, RecetaTarjeta } from '../../modelos/receta';
-import { RecetaService } from '../../servicios/receta';
+import {FiltrosReceta, RecetaService} from '../../servicios/receta';
 import { TarjetaRecetaComponent } from '../../componentes/tarjeta-receta/tarjeta-receta.component';
 import { EstadoVacioComponent } from '../../componentes/estado-vacio/estado-vacio.component';
 import { NOTIFICACIONES } from '../../datos/notificaciones';
 
 type Filtro = 'ECONOMICO' | 'SIN_GLUTEN' | 'RAPIDO' | 'VEGETARIANO';
 
-// "Rápido" y "rapido" deben coincidir: se quitan tildes y mayúsculas
-const normalizar = (t: string) =>
-  t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 @Component({
   selector: 'app-inicio',
@@ -32,6 +29,8 @@ export class InicioPage implements OnInit {
   recetas = signal<Receta[]>([]);   // lo que llega de la API → signal
   cargando = signal(true);
   error = signal('');
+  hayMas = signal(false);
+  private pagina = 0;
 
   filtros: { valor: Filtro; texto: string }[] = [
     { valor: 'ECONOMICO', texto: 'Económico' },
@@ -49,9 +48,11 @@ export class InicioPage implements OnInit {
   cargar() {
     this.cargando.set(true);
     this.error.set('');
-    this.recetaService.listar(0).subscribe({
+    this.pagina = 0;
+    this.recetaService.listar(0, this.filtrosActuales()).subscribe({
       next: p => {
         this.recetas.set(p.content.map(r => this.aReceta(r)));
+        this.hayMas.set(p.content.length === 20);
         this.cargando.set(false);
       },
       error: () => {
@@ -59,6 +60,25 @@ export class InicioPage implements OnInit {
         this.cargando.set(false);
       },
     });
+  }
+
+  cargarMas() {
+    this.pagina++;
+    this.recetaService.listar(this.pagina, this.filtrosActuales()).subscribe(p => {
+      this.recetas.set([...this.recetas(), ...p.content.map(r => this.aReceta(r))]);
+      this.hayMas.set(p.content.length === 20);
+    });
+  }
+
+  private filtrosActuales(): FiltrosReceta {
+    const activos = this.activos();
+    return {
+      nombre: this.busqueda().trim(),
+      vegetariana: activos.includes('VEGETARIANO'),
+      sinGluten: activos.includes('SIN_GLUTEN'),
+      rapida: activos.includes('RAPIDO'),
+      economica: activos.includes('ECONOMICO'),
+    };
   }
 
 // De lo que manda la API a lo que pinta la tarjeta
@@ -90,33 +110,16 @@ export class InicioPage implements OnInit {
   // Lo que se calcula a partir de ellas
   hayFiltros = computed(() => this.busqueda().trim() !== '' || this.activos().length > 0);
 
-  recetasVisibles = computed(() => {
-    const texto = normalizar(this.busqueda().trim());
-    const activos = this.activos();
-    return this.recetas().filter(r =>
-      activos.every(f => this.cumple(r, f)) &&
-      (normalizar(r.titulo).includes(texto) ||
-        r.ingredientes.some(i => normalizar(i.nombre).includes(texto)))
-    );
-  });
-
-  private cumple(r: Receta, f: Filtro): boolean {
-    switch (f) {
-      case 'ECONOMICO': return r.economica;
-      case 'SIN_GLUTEN': return r.sinGluten;
-      case 'RAPIDO': return r.rapida;
-      case 'VEGETARIANO': return r.vegetariana;
-    }
-  }
-
   buscar(evento: SearchbarCustomEvent) {
     this.busqueda.set(evento.detail.value ?? '');
+    this.cargar();
   }
 
   alternar(filtro: Filtro) {
     this.activos.update(lista =>
       lista.includes(filtro) ? lista.filter(f => f !== filtro) : [...lista, filtro]
     );
+    this.cargar();
   }
 
   estaActivo(filtro: Filtro): boolean {
@@ -126,5 +129,6 @@ export class InicioPage implements OnInit {
   limpiar() {
     this.busqueda.set('');
     this.activos.set([]);
+    this.cargar();
   }
 }

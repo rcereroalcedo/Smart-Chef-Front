@@ -19,7 +19,8 @@
 
   <!-- Buscador -->
   <ion-searchbar
-    placeholder="Buscar recetas o ingredientes..."
+    placeholder="Buscar recetas..."
+    [debounce]="400"
     [value]="busqueda()"
     (ionInput)="buscar($event)">
   </ion-searchbar>
@@ -58,7 +59,7 @@
     </app-estado-vacio>
   } @else {
     <div class="lista">
-      @for (receta of recetasVisibles(); track receta.id; let i = $index) {
+      @for (receta of recetas(); track receta.id; let i = $index) {
         <app-tarjeta-receta class="entrada" [style.--orden]="i" [receta]="receta" />
       } @empty {
         <app-estado-vacio
@@ -67,6 +68,10 @@
           texto="Prueba con otro nombre o quita los filtros.">
           <ion-button fill="outline" (click)="limpiar()">Quitar filtros</ion-button>
         </app-estado-vacio>
+      }
+
+      @if (hayMas()) {
+        <ion-button expand="block" fill="outline" (click)="cargarMas()">Cargar más</ion-button>
       }
     </div>
   }
