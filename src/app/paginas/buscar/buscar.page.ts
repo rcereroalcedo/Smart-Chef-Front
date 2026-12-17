@@ -1,8 +1,10 @@
 import { Component, computed, signal, inject, OnInit } from '@angular/core';
 import { IonContent, IonButton, IonList, IonItem, IonLabel } from '@ionic/angular';
 import { RECETAS } from '../../datos/recetas';
-import { INGREDIENTES } from '../../datos/ingredientes';
 import { Coincidencia } from '../../modelos/coincidencia';
+import { IngredienteDato } from '../../modelos/ingrediente-dato';
+import { Ingrediente} from '../../servicios/ingrediente';
+import { INGREDIENTES } from '../../datos/ingredientes';
 import { TarjetaCoincidenciaComponent } from '../../componentes/tarjeta-coincidencia/tarjeta-coincidencia.component';
 import { EstadoVacioComponent } from '../../componentes/estado-vacio/estado-vacio.component';
 import { SelectorChipsComponent } from '../../componentes/selector-chips/selector-chips.component';
@@ -16,28 +18,21 @@ import { RecetaTarjeta } from '../../modelos/receta';
   imports: [IonContent, IonButton, IonList, IonItem, IonLabel, TarjetaCoincidenciaComponent, EstadoVacioComponent, SelectorChipsComponent],
 })
 export class BuscarPage implements OnInit {
+  private ingredienteService = inject(Ingrediente);
 
-  private recetaService = inject(RecetaService);
-
-  recetasApi = signal<RecetaTarjeta[]>([]);   // la caja, vacía al principio
-
-  ngOnInit() {
-    this.recetaService.listar(0).subscribe(p => {
-      this.recetasApi.set(p.content);         // cuando llegue, a la caja
-    });
-  }
-
-  catalogo = INGREDIENTES;
-
-  // Pollo, arroz, limón, cebolla, ajo, salsa de soja y aceite de oliva
-  seleccion = signal<number[]>([1, 2, 3, 4, 5, 6, 23]);
+  catalogo = signal<IngredienteDato[]>([]);   // llega de la API → signal
+  seleccion = signal<number[]>([]);           // empieza sin nada elegido
 
   nombresElegidos = computed(() =>
-    this.catalogo.filter(i => this.seleccion().includes(i.id)).map(i => i.nombre)
+    this.catalogo().filter(i => this.seleccion().includes(i.id)).map(i => i.nombre)
   );
   nombresDisponibles = computed(() =>
-    this.catalogo.filter(i => !this.seleccion().includes(i.id)).map(i => i.nombre)
+    this.catalogo().filter(i => !this.seleccion().includes(i.id)).map(i => i.nombre)
   );
+
+  ngOnInit() {
+    this.ingredienteService.buscar().subscribe(p => this.catalogo.set(p.content));
+  }
 
   // Se recalcula sola cada vez que cambia la selección
   resultados = computed(() => this.calcular(this.seleccion()));
@@ -51,12 +46,12 @@ export class BuscarPage implements OnInit {
   }
 
   quitarPorNombre(nombre: string) {
-    const ingrediente = this.catalogo.find(i => i.nombre === nombre);
+    const ingrediente = this.catalogo().find(i => i.nombre === nombre);
     if (ingrediente) this.quitar(ingrediente.id);
   }
 
   anadirPorNombre(nombre: string) {
-    const ingrediente = this.catalogo.find(i => i.nombre === nombre);
+    const ingrediente = this.catalogo().find(i => i.nombre === nombre);
     if (ingrediente) this.anadir(ingrediente.id);
   }
 
