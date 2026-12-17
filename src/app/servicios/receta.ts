@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Pagina } from '../modelos/pagina';
-import { RecetaTarjeta } from '../modelos/receta';
+import {RecetaDetalle, RecetaTarjeta} from '../modelos/receta';
 
 export interface FiltrosReceta {
   nombre: string;
@@ -31,5 +31,9 @@ export class RecetaService {
     if (filtros?.economica) params = params.set('economica', true);
 
     return this.http.get<Pagina<RecetaTarjeta>>(this.url, { params });
+  }
+  /** GET /recetas/{id} */
+  obtener(id: number): Observable<RecetaDetalle> {
+    return this.http.get<RecetaDetalle>(`${this.url}/${id}`);
   }
 }

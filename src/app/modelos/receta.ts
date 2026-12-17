@@ -56,3 +56,31 @@ export interface RecetaTarjeta {
   fotoPortada: string;
   autor: string;
 }
+/** Lo que devuelve GET /api/v1/recetas/{id} */
+export interface RecetaDetalle {
+  id: number;
+  nombre: string;
+  descripcion: string;
+  raciones: number;
+  tiempo: number;
+  dificultad: string;
+  autor: string;
+  calorias: number;
+  costeTotal: number;
+  costePorRacion: number;
+  vegetariana: boolean;
+  sinGluten: boolean;
+  rapida: boolean;
+  economica: boolean;
+  ingredientes: {
+    ingredienteId: number;
+    nombre: string;
+    cantidad: number;
+    unidad: string;
+    coste: number;
+    vegetariano: boolean;
+    sinGluten: boolean;
+  }[];
+  pasos: { numero: number; descripcion: string }[];
+  fotos: { id: number; url: string; esPortada: boolean }[];
+}

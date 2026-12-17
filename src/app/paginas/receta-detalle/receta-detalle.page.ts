@@ -1,16 +1,16 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonBackButton, IonButton, IonIcon, IonContent,
   IonSegment, IonSegmentButton, IonLabel, IonCheckbox,
-  IonList, IonItem, IonNote, IonInput, IonModal, IonToast,
+  IonList, IonItem, IonNote, IonInput, IonModal, IonToast, IonSpinner,
   SegmentCustomEvent, CheckboxCustomEvent,
 } from '@ionic/angular';
-import { RECETAS } from '../../datos/recetas';
 import { COLECCIONES } from '../../datos/colecciones';
 import { Coleccion } from '../../modelos/coleccion';
-import { IngredienteReceta, TEXTO_DIFICULTAD } from '../../modelos/receta';
+import { Dificultad, IngredienteReceta, Receta, RecetaDetalle, TEXTO_DIFICULTAD, Unidad } from '../../modelos/receta';
 import { EstadoVacioComponent } from '../../componentes/estado-vacio/estado-vacio.component';
+import { RecetaService } from '../../servicios/receta';
 
 type Seccion = 'ingredientes' | 'preparacion' | 'nutricion';
 
@@ -23,10 +23,14 @@ type Seccion = 'ingredientes' | 'preparacion' | 'nutricion';
     IonBackButton, IonButton, IonIcon, IonContent,
     IonSegment, IonSegmentButton, IonLabel, IonCheckbox,
     IonList, IonItem, IonNote, IonInput, IonModal, IonToast,
-    EstadoVacioComponent,
+    EstadoVacioComponent, IonSpinner,
   ],
 })
-export class RecetaDetallePage {
+export class RecetaDetallePage implements OnInit {
+  private recetaService = inject(RecetaService);
+
+  receta = signal<Receta | null>(null);   // null hasta que llegue
+  cargando = signal(true);
   id = input<string>();                       // viene de la dirección (:id)
   textosDificultad = TEXTO_DIFICULTAD;
 
@@ -40,7 +44,6 @@ export class RecetaDetallePage {
   avisoColeccion = signal('');                // texto del aviso; vacío = cerrado
 
   idReceta = computed(() => Number(this.id()));
-  receta = computed(() => RECETAS.find(r => r.id === this.idReceta()));
 
   // El corazón está relleno si la receta está en la colección protegida (Favoritas)
   esFavorita = computed(() =>
@@ -71,6 +74,44 @@ export class RecetaDetallePage {
 
   cambiarSeccion(evento: SegmentCustomEvent) {
     this.seccion.set(evento.detail.value as Seccion);
+  }
+
+  ngOnInit() {
+    this.recetaService.obtener(Number(this.id())).subscribe({
+      next: d => {
+        this.receta.set(this.aReceta(d));
+        this.cargando.set(false);
+      },
+      error: () => this.cargando.set(false),   // la receta quedará en null
+    });
+  }
+
+// De lo que manda la API a lo que pinta la ficha
+  private aReceta(d: RecetaDetalle): Receta {
+    const portada = d.fotos.find(f => f.esPortada) ?? d.fotos[0];
+    return {
+      id: d.id,
+      titulo: d.nombre,
+      descripcion: d.descripcion,
+      tiempoMin: d.tiempo,
+      raciones: d.raciones,
+      dificultad: d.dificultad as Dificultad,
+      costeRacion: d.costePorRacion,
+      nutricion: { calorias: d.calorias, proteinas: 0, hidratos: 0, grasas: 0 },
+      vegetariana: d.vegetariana,
+      sinGluten: d.sinGluten,
+      rapida: d.rapida,
+      economica: d.economica,
+      favorita: false,
+      foto: portada?.url ?? '',
+      ingredientes: d.ingredientes.map(i => ({
+        id: i.ingredienteId,
+        nombre: i.nombre,
+        cantidad: i.cantidad,
+        unidad: i.unidad as Unidad,
+      })),
+      pasos: d.pasos.map(p => ({ orden: p.numero, texto: p.descripcion })),
+    };
   }
 
   alternarFavorita() {

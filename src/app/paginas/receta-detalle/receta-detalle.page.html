@@ -94,14 +94,13 @@
           <p class="nota">Valores por ración</p>
           <div class="filas">
             <div class="fila"><span>Calorías</span><strong>{{ r.nutricion.calorias }} kcal</strong></div>
-            <div class="fila"><span>Proteínas</span><strong>{{ r.nutricion.proteinas }} g</strong></div>
-            <div class="fila"><span>Hidratos de carbono</span><strong>{{ r.nutricion.hidratos }} g</strong></div>
-            <div class="fila"><span>Grasas</span><strong>{{ r.nutricion.grasas }} g</strong></div>
           </div>
         }
       }
     </div>
 
+  } @else if (cargando()) {
+    <ion-spinner name="crescent" class="centrado"></ion-spinner>
   } @else {
     <app-estado-vacio
       icono="restaurant-outline"
