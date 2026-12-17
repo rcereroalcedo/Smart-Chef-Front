@@ -1,19 +1,32 @@
-import { Component, computed, signal } from '@angular/core';
-import { IonContent, IonButton } from '@ionic/angular';
+import { Component, computed, signal, inject, OnInit } from '@angular/core';
+import { IonContent, IonButton, IonList, IonItem, IonLabel } from '@ionic/angular';
 import { RECETAS } from '../../datos/recetas';
 import { INGREDIENTES } from '../../datos/ingredientes';
 import { Coincidencia } from '../../modelos/coincidencia';
 import { TarjetaCoincidenciaComponent } from '../../componentes/tarjeta-coincidencia/tarjeta-coincidencia.component';
 import { EstadoVacioComponent } from '../../componentes/estado-vacio/estado-vacio.component';
 import { SelectorChipsComponent } from '../../componentes/selector-chips/selector-chips.component';
+import { RecetaService } from '../../servicios/receta';
+import { RecetaTarjeta } from '../../modelos/receta';
 
 @Component({
   selector: 'app-buscar',
   templateUrl: './buscar.page.html',
   styleUrls: ['./buscar.page.scss'],
-  imports: [IonContent, IonButton, TarjetaCoincidenciaComponent, EstadoVacioComponent, SelectorChipsComponent],
+  imports: [IonContent, IonButton, IonList, IonItem, IonLabel, TarjetaCoincidenciaComponent, EstadoVacioComponent, SelectorChipsComponent],
 })
-export class BuscarPage {
+export class BuscarPage implements OnInit {
+
+  private recetaService = inject(RecetaService);
+
+  recetasApi = signal<RecetaTarjeta[]>([]);   // la caja, vacía al principio
+
+  ngOnInit() {
+    this.recetaService.listar(0).subscribe(p => {
+      this.recetasApi.set(p.content);         // cuando llegue, a la caja
+    });
+  }
+
   catalogo = INGREDIENTES;
 
   // Pollo, arroz, limón, cebolla, ajo, salsa de soja y aceite de oliva

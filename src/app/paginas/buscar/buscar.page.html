@@ -5,6 +5,14 @@
     <p>Ingresa lo que tienes en el frigorífico y te diremos qué cocinar.</p>
   </div>
 
+  <ion-list [inset]="true">
+    @for (r of recetasApi(); track r.id) {
+      <ion-item>
+        <ion-label>{{ r.nombre }}<p>{{ r.tiempo }} min · {{ r.calorias }} kcal · {{ r.autor }}</p></ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
   <!-- Ingredientes elegidos -->
   <div class="caja">
     <app-selector-chips
