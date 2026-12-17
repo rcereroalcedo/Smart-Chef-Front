@@ -45,3 +45,14 @@ export const TEXTO_DIFICULTAD: Record<Dificultad, string> = {
   MEDIA: 'Media',
   DIFICIL: 'Difícil',
 };
+
+export interface RecetaTarjeta {
+  id: number;
+  nombre: string;
+  raciones: number;
+  tiempo: number;
+  calorias: number;
+  dificultad: string;
+  fotoPortada: string;
+  autor: string;
+}
