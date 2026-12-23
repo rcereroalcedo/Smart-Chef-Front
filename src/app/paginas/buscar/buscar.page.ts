@@ -3,7 +3,7 @@ import { IonContent, IonButton, IonList, IonItem, IonLabel } from '@ionic/angula
 import { RECETAS } from '../../datos/recetas';
 import { Coincidencia } from '../../modelos/coincidencia';
 import { IngredienteDato } from '../../modelos/ingrediente-dato';
-import { Ingrediente} from '../../servicios/ingrediente';
+import { IngredienteService} from '../../servicios/ingrediente';
 import { INGREDIENTES } from '../../datos/ingredientes';
 import { TarjetaCoincidenciaComponent } from '../../componentes/tarjeta-coincidencia/tarjeta-coincidencia.component';
 import { EstadoVacioComponent } from '../../componentes/estado-vacio/estado-vacio.component';
@@ -15,10 +15,10 @@ import { RecetaTarjeta } from '../../modelos/receta';
   selector: 'app-buscar',
   templateUrl: './buscar.page.html',
   styleUrls: ['./buscar.page.scss'],
-  imports: [IonContent, IonButton, IonList, IonItem, IonLabel, TarjetaCoincidenciaComponent, EstadoVacioComponent, SelectorChipsComponent],
+  imports: [IonContent, IonButton, TarjetaCoincidenciaComponent, EstadoVacioComponent, SelectorChipsComponent],
 })
 export class BuscarPage implements OnInit {
-  private ingredienteService = inject(Ingrediente);
+  private ingredienteService = inject(IngredienteService);
 
   catalogo = signal<IngredienteDato[]>([]);   // llega de la API → signal
   seleccion = signal<number[]>([]);           // empieza sin nada elegido

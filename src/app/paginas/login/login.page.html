@@ -17,19 +17,25 @@
       <ion-input
         mode="md" fill="outline"
         label="Correo electrónico" labelPlacement="stacked"
-        placeholder="Correo electrónico" type="email">
+        placeholder="Correo electrónico" type="email"
+        [(ngModel)]="datos.email">
         <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
       </ion-input>
 
       <ion-input
         mode="md" fill="outline"
         label="Contraseña" labelPlacement="stacked"
-        placeholder="Contraseña" type="password">
+        placeholder="Contraseña" type="password"
+        [(ngModel)]="datos.password">
         <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
         <ion-input-password-toggle slot="end"></ion-input-password-toggle>
       </ion-input>
 
-      <ion-button expand="block" routerLink="/app/inicio" routerDirection="root">
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <ion-button expand="block" (click)="entrar()" [disabled]="entrando()">
         Acceder
       </ion-button>
 

@@ -6,7 +6,7 @@ import { Pagina } from '../modelos/pagina';
 import { IngredienteDato } from '../modelos/ingrediente-dato';
 
 @Service()
-export class Ingrediente {
+export class IngredienteService {
   private http = inject(HttpClient);
   private url = `${environment.apiUrl}/ingredientes`;
 
