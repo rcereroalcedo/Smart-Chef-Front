@@ -10,12 +10,12 @@ export interface IngredienteReceta {
 
 export interface Paso {
   orden: number;
-  titulo?: string;      // la ? indica que es opcional
+  titulo?: string;
   texto: string;
 }
 
 export interface Nutricion {
-  calorias: number;     // por ración
+  calorias: number;
   proteinas: number;
   hidratos: number;
   grasas: number;
@@ -28,13 +28,13 @@ export interface Receta {
   tiempoMin: number;
   raciones: number;
   dificultad: Dificultad;
-  costeRacion: number;          // en el backend es BigDecimal; aquí, number
+  costeRacion: number;
   nutricion: Nutricion;
-  vegetariana: boolean;         // en el backend se calculan (RN-02)
+  vegetariana: boolean;
   sinGluten: boolean;
-  rapida: boolean;              // tiempoMin <= 30
-  economica: boolean;           // costeRacion <= 2.50
-  valoracion?: number;          // opcional: sale en tu Figma (4.9)
+  rapida: boolean;
+  economica: boolean;
+  valoracion?: number;
   favorita: boolean;
   foto: string;
   ingredientes: IngredienteReceta[];
@@ -56,7 +56,6 @@ export interface RecetaTarjeta {
   fotoPortada: string;
   autor: string;
 }
-/** Lo que devuelve GET /api/v1/recetas/{id} */
 export interface RecetaDetalle {
   id: number;
   nombre: string;
@@ -83,4 +82,25 @@ export interface RecetaDetalle {
   }[];
   pasos: { numero: number; descripcion: string }[];
   fotos: { id: number; url: string; esPortada: boolean }[];
+}
+
+export interface FaltaIngrediente {
+  ingredienteId: number;
+  nombre: string;
+  cantidad: number;
+  unidad: string;
+}
+
+export interface RecetaPropuesta {
+  id: number;
+  nombre: string;
+  raciones: number;
+  tiempo: number;
+  calorias: number;
+  dificultad: string;
+  fotoPortada: string;
+  porcentajeCoincidencia: number;
+  ingredientesDisponibles: number;
+  ingredientesTotales: number;
+  faltan: FaltaIngrediente[];
 }

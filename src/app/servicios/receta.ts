@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Pagina } from '../modelos/pagina';
-import {RecetaDetalle, RecetaTarjeta} from '../modelos/receta';
+import {RecetaDetalle, RecetaPropuesta, RecetaTarjeta} from '../modelos/receta';
 
 export interface FiltrosReceta {
   nombre: string;
@@ -16,9 +16,8 @@ export interface FiltrosReceta {
 @Service()
 export class RecetaService {
   private http = inject(HttpClient);
-  private url = `${environment.apiUrl}/recetas`;   // → /api/v1/recetas
+  private url = `${environment.apiUrl}/recetas`;
 
-  /** GET /recetas?nombre=…&vegetariana=true&page=…&size=… */
   listar(pagina: number, filtros?: FiltrosReceta): Observable<Pagina<RecetaTarjeta>> {
     let params = new HttpParams()
       .set('page', pagina)
@@ -32,8 +31,14 @@ export class RecetaService {
 
     return this.http.get<Pagina<RecetaTarjeta>>(this.url, { params });
   }
-  /** GET /recetas/{id} */
+
   obtener(id: number): Observable<RecetaDetalle> {
     return this.http.get<RecetaDetalle>(`${this.url}/${id}`);
+  }
+
+  buscarPorIngredientes(ids: number[]): Observable<RecetaPropuesta[]> {
+    return this.http.post<RecetaPropuesta[]>(
+      `${this.url}/buscar-por-ingredientes`,
+      { ingredienteIds: ids });
   }
 }
